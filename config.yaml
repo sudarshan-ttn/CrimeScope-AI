@@ -1,0 +1,78 @@
+# CrimeScope AI – Configuration
+# ================================
+
+project:
+  name: "CrimeScope AI"
+  version: "1.0.0"
+  description: "Intelligent Crime Hotspot Prediction Platform"
+
+data:
+  raw_path: "data/raw/chicago_crimes.csv"
+  processed_path: "data/processed"
+  sample_rows: 150000  # limit for local demos; null = full dataset
+  download_url: "https://data.cityofchicago.org/resource/ijzp-q8t2.csv"
+  download_limit: 150000
+  chicago_center:
+    lat: 41.8781
+    lon: -87.6298
+  bounds:
+    lat_min: 41.64
+    lat_max: 42.02
+    lon_min: -87.94
+    lon_max: -87.52
+
+grid:
+  size_meters: 500
+  hotspot_threshold: 5  # crimes per week (raise for denser real data)
+  prediction_window_days: 7
+
+training:
+  test_size: 0.2
+  validation_size: 0.1
+  random_seed: 42
+  cv_folds: 3
+  metric: "roc_auc"  # selection metric
+  max_training_rows: 50000
+  hyperparameter_search: "randomized"  # grid | randomized | none
+  n_iter: 10
+  models:
+    - logistic_regression
+    - decision_tree
+    - random_forest
+    - gradient_boosting
+    - extra_trees
+    - xgboost
+    - lightgbm
+    - catboost
+
+features:
+  include_weather: false
+  include_demographics: false
+
+model:
+  artifact_dir: "models"
+  best_model_path: "models/best_model.joblib"
+  preprocessor_path: "models/preprocessor.joblib"
+  metrics_path: "models/metrics.json"
+  feature_names_path: "models/feature_names.json"
+
+database:
+  url: "sqlite:///data/crimescope.db"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "*"
+  title: "CrimeScope AI API"
+  docs_url: "/docs"
+
+frontend:
+  api_base_url: "http://localhost:8000"
+  map_style: "carto-positron"
+  default_zoom: 11
+  theme: "light"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
